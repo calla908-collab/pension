@@ -1,135 +1,140 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b5d63">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>내 퇴직연금 관리</title>
-<meta name="claude:search" content="PIN으로 잠그는 퇴직연금 관리 계산기입니다. ETF 평가금액과 손익을 입력하면 총자산, 수익률, 주식 비중을 계산하고 나이에 맞는 목표 비중과 비교해 무엇을 얼마나 사고팔지 알려줍니다. 입력한 금액은 기기 안에 암호화해서 저장합니다. 리밸런싱 계산기, 자산배분 도우미.">
+<meta name="claude:search" content="PIN 키패드로 잠그는 휴대폰용 퇴직연금 관리 앱입니다. ETF 평가금액과 손익, 분배금을 입력하면 총자산, 수익률, 주식 비중을 계산하고 나이에 맞는 목표 비중과 비교해 무엇을 얼마나 사고팔지 알려줍니다. 하단 탭으로 홈·입력·계획·기록을 오갑니다. 리밸런싱 계산기, 자산배분 앱.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eeee);--mut:light-dark(#5b6168,#9aa7a9);--t:light-dark(#0b5d63,#3fb0b8);--tl:light-dark(#e6f1f1,#13292b);--line:light-dark(#dfe3e6,#24383a);--up:light-dark(#c62828,#ff7070);--dn:light-dark(#1c5bd6,#7aa7ff);--warn:#d98a00}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-main{max-width:1000px;margin:0 auto;padding:0 16px 48px}
-h2{font-size:21px;margin:36px 0 8px}
+:root{color-scheme:light;--bg:#eef3f3;--card:#fff;--ink:#14161a;--mut:#5b6168;--t:#0b5d63;--td:#084a4f;--tl:#e3f0f0;--line:#dfe6e7;--up:#d32f2f;--dn:#1c5bd6;--warn:#d98a00;--sh:0 1px 2px rgba(10,40,45,.06),0 4px 16px rgba(10,40,45,.06)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a1112;--card:#142022;--ink:#e8eeee;--mut:#9aa7a9;--t:#3fb0b8;--td:#0b5d63;--tl:#17302f;--line:#24383a;--up:#ff7070;--dn:#7aa7ff;--sh:none}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
 .note{font-size:13px;color:var(--mut);margin:4px 0}
 .scroll{overflow-x:auto}
-[hidden]{display:none!important}
-label{display:block;font-size:13px;color:var(--mut);margin-top:10px}input{width:100%;font:inherit;font-size:17px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}input:focus-visible,button:focus-visible{outline:3px solid var(--t);outline-offset:1px}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--t);background:var(--t);color:#fff;cursor:pointer}button.g{background:transparent;color:var(--t)}button:disabled{opacity:.5}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--t);background:var(--t);color:#fff;cursor:pointer}
+button.g{background:transparent;color:var(--t)}button:disabled{opacity:.5}
+input,select{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:46px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--t);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
-<style>header{background:#0b5d63;color:#fff;padding:20px 16px 22px}header div{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}header h1{font-size:32px;line-height:1.08;margin:0;font-weight:800}header p{margin:6px 0 0;opacity:.88;font-size:15px}header button{flex:none;background:#fff;color:#0b5d63;border-color:#fff}</style>
-<header><div><span><h1>내 퇴직연금 관리</h1><p>금액만 넣으면 손익·주식 비중·할 일을 자동 계산</p></span><button id="lockbtn" type="button" hidden>🔒 잠금</button></div></header>
-
-<style>#lock{max-width:420px;margin:40px auto;padding:0 16px}#lock h2{margin-top:0;font-size:26px}.err{color:var(--up);font-size:14px;min-height:1.4em;margin:8px 0}#lock form button{width:100%;margin-top:14px}.lk{font-size:56px;line-height:1;margin-bottom:12px}</style>
-<section id="lock">
-<div class="lk" aria-hidden="true">🔒</div>
-<h2 id="lt">잠겨 있습니다</h2>
-<p class="note" id="ln">PIN을 입력하면 열립니다.</p>
-<form id="lf" autocomplete="off">
-<label for="pin">PIN (숫자 4~8자리)</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
-<div id="p2w" hidden><label for="pin2">PIN 다시 입력</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
-<button id="go" type="submit">열기</button>
-<p class="err" id="lerr" role="alert"></p>
-</form>
-<button class="g" id="forgot" type="button">PIN을 잊었어요</button>
-<button class="g" id="limp" type="button">백업 파일에서 불러오기</button>
-<p class="note" id="lmsg"></p>
-<div id="fz" hidden><p>PIN은 되찾을 수 없습니다. 저장된 금액과 기록을 모두 지우고 새로 시작해야 합니다.</p><button id="wipe" type="button" style="background:var(--up);border-color:var(--up)">모두 지우고 새로 시작</button> <button class="g" id="cancel" type="button">취소</button></div>
-</section>
-
-<main id="app" hidden>
-<style>.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:20px}.kpi div{padding-top:6px;border-top:2px solid var(--ink)}.kpi b{display:block;font-size:25px;line-height:1.25;font-weight:800}.kpi span{font-size:13px;color:var(--mut)}
-.gauge{margin-top:22px}.gh{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:14px;margin-bottom:4px}.bar{position:relative;height:36px;background:var(--tl);border-radius:6px;overflow:hidden}.fill{height:100%;background:var(--t);transition:width .3s}.band{position:absolute;top:0;bottom:0;background:rgba(217,138,0,.28);border-left:2px dashed var(--warn);border-right:2px dashed var(--warn)}.tick{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}.limit{position:absolute;top:0;bottom:0;left:70%;width:2px;background:var(--up)}.leg{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;color:var(--mut);margin-top:6px}</style>
-<section class="kpi" id="kpi"></section>
-<section class="gauge"><div class="gh"><span>주식 비중</span><span id="gtxt"></span></div>
-<div class="bar"><div class="fill" id="fill"></div><div class="band" id="band"></div><div class="tick" id="tick"></div><div class="limit"></div></div>
-<div class="leg"><span style="color:var(--t)">■ 현재 주식 비중</span><span>┃ 목표</span><span style="color:var(--warn)">▒ 괜찮은 범위(목표 ±5%p)</span><span style="color:var(--up)">┃ 법정 한도 70%</span></div></section>
-
-<style>.act{margin-top:24px;padding:18px;border-radius:10px;background:var(--tl);border-left:6px solid var(--t)}.act.warn{border-left-color:var(--warn)}.act h3{margin:0;font-size:21px}.act ul{margin:10px 0 0;padding-left:20px}.act li{margin:5px 0;font-size:17px}</style>
-<section class="act" id="act"></section>
-<style>.trg{margin-top:16px;border:2px solid var(--line);border-radius:10px;padding:16px}.trg h3{margin:0 0 4px;font-size:19px}.tr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}.tr2 div{border-radius:8px;padding:12px;background:var(--tl)}.tr2 b{display:block;font-size:30px;line-height:1.15;font-weight:800}.tr2 small{display:block;font-size:14px;margin-top:4px}.scale{position:relative;height:10px;border-radius:5px;margin:22px 4px 30px;background:linear-gradient(90deg,var(--dn),var(--tl) 30%,var(--tl) 70%,var(--up))}.scale i{position:absolute;top:-6px;width:3px;height:22px;background:var(--ink)}.scale span{position:absolute;top:18px;font-size:12px;transform:translateX(-50%);white-space:nowrap;color:var(--mut)}</style>
-<section class="trg" id="trg" hidden>
-<h3>비중 조정 기준선</h3>
-<p class="note">증권 앱에서 주식 ETF 두 종목(S&amp;P500+나스닥100) 평가금액 합계를 보고 아래 금액을 넘었는지만 확인하면 됩니다.</p>
-<p style="margin:10px 0 0;font-size:17px">지금 주식 ETF 합계 <b id="tnow"></b></p>
-<div class="tr2">
-<div><span class="note">이만큼 떨어지면 → 채권 팔고 주식 사기</span><b id="tdn" style="color:var(--dn)"></b><small id="tdna"></small></div>
-<div><span class="note">이만큼 오르면 → 주식 팔고 채권 사기</span><b id="tup" style="color:var(--up)"></b><small id="tupa"></small></div>
-</div>
-<div class="scale" aria-hidden="true"><i id="sdn"></i><i style="left:50%"></i><i id="sup"></i><span id="ldn"></span><span style="left:50%" id="lnow">지금</span><span id="lup"></span></div>
-<p class="note" id="trig"></p>
-</section>
-
-<style>.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}.item{border:1px solid var(--line);border-radius:10px;padding:14px}.item h3{margin:0 0 2px;font-size:16px}.tag{font-size:12px;padding:1px 7px;border-radius:4px;background:var(--tl);color:var(--t);margin-left:6px;font-weight:600;vertical-align:2px}
-.pm{display:flex;gap:6px}.pm button{flex:none;width:48px;padding:0;font-size:20px}.r{font-size:14px;margin-top:8px;min-height:1.4em}</style>
-<h2>① 현재 금액 입력</h2>
-<p class="note">증권 앱 화면의 평가금액과 손익을 그대로 넣으세요. 손실은 ± 버튼으로 마이너스로 바꿉니다. 1월 퇴직금이 들어오면 대기자산 금액만 고치면 됩니다.</p>
-<div class="items">
-<div class="item"><h3>TIGER 미국S&amp;P500<span class="tag">주식</span></h3>
-<label for="sp_v">평가금액(원)</label><input id="sp_v" inputmode="numeric" autocomplete="off">
-<label for="sp_p">손익(원)</label><div class="pm"><input id="sp_p" inputmode="numeric" autocomplete="off"><button type="button" class="g" data-f="sp_p" aria-label="부호 바꾸기">±</button></div>
-<div class="r" id="sp_r"></div></div>
-<div class="item"><h3>TIGER 미국나스닥100<span class="tag">주식</span></h3>
-<label for="nq_v">평가금액(원)</label><input id="nq_v" inputmode="numeric" autocomplete="off">
-<label for="nq_p">손익(원)</label><div class="pm"><input id="nq_p" inputmode="numeric" autocomplete="off"><button type="button" class="g" data-f="nq_p" aria-label="부호 바꾸기">±</button></div>
-<div class="r" id="nq_r"></div></div>
-<div class="item"><h3>KODEX 종합채권(AA-이상)액티브<span class="tag">채권</span></h3>
-<label for="bd_v">평가금액(원)</label><input id="bd_v" inputmode="numeric" autocomplete="off">
-<label for="bd_p">손익(원)</label><div class="pm"><input id="bd_p" inputmode="numeric" autocomplete="off"><button type="button" class="g" data-f="bd_p" aria-label="부호 바꾸기">±</button></div>
-<div class="r" id="bd_r"></div></div>
-<div class="item"><h3>현금성 대기자산<span class="tag">현금</span></h3>
-<label for="cs_v">평가금액(원)</label><input id="cs_v" inputmode="numeric" autocomplete="off">
-<label for="cs_y">연 수익률(%) · 앱에 나온 숫자, 몰라도 됨</label><input id="cs_y" inputmode="decimal" autocomplete="off" placeholder="예: 3.101">
-<div class="r" id="cs_r"></div></div>
+<style>#splash{position:fixed;inset:0;z-index:99;background:#0b5d63;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}#splash svg{width:112px;height:112px;animation:pop .7s ease-out}#splash h1{margin:6px 0 0;font-size:30px;font-weight:800;letter-spacing:-.5px}#splash p{margin:0;opacity:.8;font-size:15px}#splash .ld{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:18px}#splash .ld i{display:block;height:100%;width:40%;background:#ffd166;border-radius:2px;animation:ld 1.1s ease-in-out infinite}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}</style>
+<div id="splash" aria-hidden="true">
+<svg viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#fff" fill-opacity=".1"/><rect x="46" y="100" width="26" height="50" rx="5" fill="#fff"/><rect x="84" y="70" width="26" height="80" rx="5" fill="#fff"/><rect x="122" y="40" width="26" height="110" rx="5" fill="#fff"/><path d="M40 62L152 30" stroke="#ffd166" stroke-width="9" stroke-linecap="round"/></svg>
+<h1>내 퇴직연금 관리</h1><p>매년 1월, 10분이면 끝나는 은퇴 준비</p><div class="ld"><i></i></div>
 </div>
 
-<h2>② 내 설정</h2>
-<p class="note">한 번만 맞춰 두면 됩니다. 주식 목표 비중은 퇴직 때까지 매년 조금씩 자동으로 줄어듭니다.</p>
-<div class="items">
-<div class="item">
-<label for="by">출생연도</label><input id="by" inputmode="numeric" placeholder="예: 1970" autocomplete="off">
-<label for="ra">퇴직 나이</label><input id="ra" inputmode="numeric" autocomplete="off">
-<label for="ac">매년 1월 퇴직금 입금액(원) · 계획표용</label><input id="ac" inputmode="numeric" autocomplete="off">
-</div>
-<div class="item">
-<label for="t0">2026년 주식 목표 비중(%)</label><input id="t0" inputmode="decimal" autocomplete="off">
-<label for="t1">퇴직 때 주식 목표 비중(%)</label><input id="t1" inputmode="decimal" autocomplete="off">
-<label for="sps">주식 중 S&amp;P500 목표 비중(%)</label><input id="sps" inputmode="decimal" autocomplete="off">
-<label for="er">계획표용 예상 연 수익률(%)</label><input id="er" inputmode="decimal" autocomplete="off">
+<style>.lock{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#0b5d63,#063c40);color:#fff;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}.lk{width:100%;max-width:340px;text-align:center}.lk svg{width:56px;height:56px}.lk h2{margin:10px 0 4px;font-size:24px}.lk>p{margin:0;font-size:14px;opacity:.8;min-height:2.6em}.dots{display:flex;justify-content:center;gap:14px;margin:22px 0 6px;min-height:16px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}.dots i.on{background:#ffd166;border-color:#ffd166}.lerr{color:#ffd0d0;font-size:14px;min-height:1.5em;margin:6px 0}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}.pad button{height:64px;font-size:26px;font-weight:600;border:0;border-radius:50px;background:rgba(255,255,255,.12);color:#fff}.pad button:active{background:rgba(255,255,255,.28)}.pad .s{font-size:16px;background:transparent}.pad .ok{background:#ffd166;color:#063c40;font-size:17px}.lks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-top:18px}.lks button{background:none;border:0;color:#fff;opacity:.85;font-size:14px;font-weight:400;text-decoration:underline;min-height:40px;padding:0 4px}.fz{background:rgba(0,0,0,.25);border-radius:14px;padding:14px;margin-top:12px;font-size:14px}.fz button{margin-top:8px}.lmsg{font-size:14px;margin-top:10px;opacity:.95}</style>
+<div id="lock" class="lock"><div class="lk">
+<svg viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+<h2 id="lt">PIN 입력</h2><p id="ln"></p>
+<div class="dots" id="dots"></div>
+<p class="lerr" id="lerr" role="alert"></p>
+<div class="pad" id="pad"></div>
+<div class="lks"><button type="button" id="forgot">PIN을 잊었어요</button><button type="button" id="limp">백업 파일에서 불러오기</button></div>
+<div class="fz" id="fz" hidden>PIN은 되찾을 수 없어요. 저장된 금액과 기록을 모두 지우고 새로 시작해야 합니다.<br><button type="button" id="wipe" style="background:#d32f2f;border-color:#d32f2f">모두 지우고 새로 시작</button> <button type="button" class="g" id="cancel" style="color:#fff;border-color:#fff">취소</button></div>
+<div class="lmsg" id="lmsg"></div>
 </div></div>
 
-<style>table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mut);font-weight:600}tr.now td{background:var(--tl);font-weight:700}.x{min-height:36px;padding:0 10px;font-size:13px}</style>
-<h2>③ 연도별 계획</h2>
-<p class="note" id="plannote"></p>
-<div class="scroll"><table id="plan"></table></div>
+<style>.hero{background:linear-gradient(160deg,#0b5d63,#084a4f);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 26px 26px}.hero .top{display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto}.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}.brand svg{width:26px;height:26px}.hero .top button{background:rgba(255,255,255,.14);border:0;min-height:38px;padding:0 12px;font-size:14px;display:flex;align-items:center;gap:6px;border-radius:20px}.hb{max-width:720px;margin:14px auto 0}.hb .l{font-size:14px;opacity:.8;margin:0}.hb .big{font-size:36px;font-weight:800;line-height:1.15;margin:2px 0 10px;letter-spacing:-.5px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:rgba(255,255,255,.14);border-radius:20px;padding:4px 12px;font-size:14px}.chips b{font-weight:700}</style>
+<div id="app" hidden>
+<header class="hero"><div class="top"><span class="brand"><svg viewBox="0 0 192 192"><rect x="46" y="100" width="26" height="50" rx="5" fill="#fff"/><rect x="84" y="70" width="26" height="80" rx="5" fill="#fff"/><rect x="122" y="40" width="26" height="110" rx="5" fill="#fff"/><path d="M40 62L152 30" stroke="#ffd166" stroke-width="12" stroke-linecap="round"/></svg>내 퇴직연금</span><button type="button" id="lockbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>잠금</button></div>
+<div class="hb"><p class="l">총자산</p><p class="big" id="hTotal">0원</p><div class="chips"><span id="hProf"></span><span id="hRatio"></span></div></div></header>
 
-<h2>④ 기록</h2>
-<p class="note">입력할 때마다 기록해 두면 자산 변화를 볼 수 있습니다.</p>
-<button id="save" type="button">오늘 상태 기록하기</button>
-<div class="scroll" style="margin-top:10px"><table id="hist"></table></div>
+<style>main{max-width:720px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh);border:1px solid var(--line)}.card>h3{margin:0 0 6px;font-size:17px}.ttl{font-size:22px;font-weight:800;margin:8px 4px 12px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kpi div>span{display:block;font-size:12px;color:var(--mut)}.kpi div b{display:block;font-size:19px;font-weight:800;line-height:1.3}
+.gh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.gh b{font-size:26px;font-weight:800}.bar{position:relative;height:30px;background:var(--tl);border-radius:10px;overflow:hidden}.fill{height:100%;background:var(--t);transition:width .4s}.band{position:absolute;top:0;bottom:0;background:rgba(217,138,0,.25);border-left:2px dashed var(--warn);border-right:2px dashed var(--warn)}.tick{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}.limit{position:absolute;top:0;bottom:0;left:70%;width:2px;background:var(--up)}.leg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--mut);margin-top:8px}
+.act{border-left:6px solid var(--t)}.act.warn{border-left-color:var(--warn)}.act h3{font-size:20px!important}.act ul{margin:8px 0 0;padding-left:20px}.act li{margin:6px 0;font-size:17px}
+.tr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.tr2 div{border-radius:14px;padding:12px;background:var(--tl)}.tr2 span{font-size:12px;color:var(--mut);display:block}.tr2 b{display:block;font-size:28px;line-height:1.15;font-weight:800}.tr2 small{display:block;font-size:13px;margin-top:2px}.scale{position:relative;height:10px;border-radius:5px;margin:22px 6px 30px;background:linear-gradient(90deg,var(--dn),var(--tl) 30%,var(--tl) 70%,var(--up))}.scale i{position:absolute;top:-6px;width:3px;height:22px;background:var(--ink)}.scale span{position:absolute;top:18px;font-size:12px;transform:translateX(-50%);white-space:nowrap;color:var(--mut)}</style>
+<main>
+<section data-tab="home">
+<div class="card act" id="act"></div>
+<div class="card"><div class="gh"><span>주식 비중</span><b id="gnow"></b></div>
+<div class="bar"><div class="fill" id="fill"></div><div class="band" id="band"></div><div class="tick" id="tick"></div><div class="limit"></div></div>
+<div class="leg"><span style="color:var(--t)">■ 현재</span><span>┃ 목표 <b id="gtg"></b></span><span style="color:var(--warn)">▒ 괜찮은 범위 ±5%p</span><span style="color:var(--up)">┃ 한도 70%</span></div></div>
+<div class="card" id="trg" hidden><h3>비중 조정 기준선</h3>
+<p class="note">증권 앱에서 S&amp;P500 + 나스닥100 평가금액 합계가 아래 금액을 넘었는지만 보면 됩니다.</p>
+<p style="margin:8px 0 0">지금 주식 ETF 합계 <b id="tnow"></b></p>
+<div class="tr2"><div><span>이만큼 떨어지면<br>채권 팔고 주식 사기</span><b id="tdn" style="color:var(--dn)"></b><small id="tdna"></small></div><div><span>이만큼 오르면<br>주식 팔고 채권 사기</span><b id="tup" style="color:var(--up)"></b><small id="tupa"></small></div></div>
+<div class="scale" aria-hidden="true"><i id="sdn"></i><i style="left:50%"></i><i id="sup"></i><span id="ldn"></span><span style="left:50%" id="lnow">지금</span><span id="lup"></span></div>
+<p class="note" id="trig"></p></div>
+<div class="card"><h3>한눈에 보기</h3><div class="kpi" id="kpi"></div></div>
+</section>
 
-<h2>백업</h2>
-<p class="note">데이터는 이 휴대폰 안에만 있습니다. 매년 1월 입력을 마치면 백업 파일을 저장해 두세요. 폰을 바꾸면 이 앱을 열고 잠금 화면에서 '백업 파일에서 불러오기'를 누른 뒤, 백업할 때의 PIN을 입력하면 됩니다. 백업 파일도 암호화되어 있어 PIN 없이는 열 수 없습니다.</p>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><button id="exp" type="button">백업 파일 저장</button><button class="g" id="imp" type="button">백업 파일 불러오기</button></div>
-<div id="ibox" hidden><p>현재 데이터가 백업 파일의 내용으로 바뀝니다. 계속할까요?</p><button id="iok" type="button">불러오기</button> <button class="g" id="ino" type="button">취소</button></div>
+<style>.item h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--tl);color:var(--t);font-weight:700}.pm{display:flex;gap:6px}.pm button{flex:none;width:50px;padding:0;font-size:20px}.r{font-size:14px;margin-top:8px;min-height:1.4em}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--mut);font-weight:600}tr.now td{background:var(--tl);font-weight:700}.x{min-height:34px;padding:0 10px;font-size:13px;border-radius:8px}.dsum{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.dsum span{background:var(--tl);border-radius:20px;padding:4px 12px;font-size:14px}.err{color:var(--up);font-size:14px;min-height:1.2em;margin:6px 0}</style>
+<section data-tab="input" hidden>
+<p class="ttl">현재 금액 입력</p>
+<p class="note" style="margin:-6px 4px 12px">증권 앱의 평가금액과 손익을 그대로 넣으세요. 손실은 ± 버튼으로 마이너스로 바꿉니다.</p>
+<div class="card item"><h3>TIGER 미국S&amp;P500<span class="tag">주식</span></h3>
+<label for="sp_v">평가금액(원)</label><input id="sp_v" inputmode="numeric" autocomplete="off"><label for="sp_p">손익(원)</label><div class="pm"><input id="sp_p" inputmode="numeric" autocomplete="off"><button type="button" class="g" data-f="sp_p" aria-label="부호 바꾸기">±</button></div>
+<div class="r" id="sp_r"></div></div>
+<div class="card item"><h3>TIGER 미국나스닥100<span class="tag">주식</span></h3>
+<label for="nq_v">평가금액(원)</label><input id="nq_v" inputmode="numeric" autocomplete="off"><label for="nq_p">손익(원)</label><div class="pm"><input id="nq_p" inputmode="numeric" autocomplete="off"><button type="button" class="g" data-f="nq_p" aria-label="부호 바꾸기">±</button></div>
+<div class="r" id="nq_r"></div></div>
+<div class="card item"><h3>KODEX 종합채권(AA-이상)액티브<span class="tag">채권</span></h3>
+<label for="bd_v">평가금액(원)</label><input id="bd_v" inputmode="numeric" autocomplete="off"><label for="bd_p">손익(원)</label><div class="pm"><input id="bd_p" inputmode="numeric" autocomplete="off"><button type="button" class="g" data-f="bd_p" aria-label="부호 바꾸기">±</button></div>
+<div class="r" id="bd_r"></div></div>
+<div class="card item"><h3>현금성 대기자산<span class="tag">현금</span></h3>
+<div class="row2"><div><label for="cs_v">평가금액(원)</label><input id="cs_v" inputmode="numeric" autocomplete="off"></div><div><label for="cs_y">연 수익률(%)</label><input id="cs_y" inputmode="decimal" autocomplete="off" placeholder="예: 3.101"></div></div>
+<div class="r" id="cs_r"></div>
+<p class="note">1월 퇴직금이나 분배금이 들어오면 이 금액만 고치면 됩니다.</p></div>
+
+<div class="card"><h3>분배금 기록</h3>
+<p class="note">ETF 분배금은 대기자산으로 들어옵니다. 받을 때마다 적어 두면 분배금까지 합친 실제 수익을 볼 수 있어요.</p>
+<div class="row2"><div><label for="dd">받은 날</label><input id="dd" type="date"></div><div><label for="dk">종목</label><select id="dk"><option value="bd">채권 ETF</option><option value="sp">S&amp;P500</option><option value="nq">나스닥100</option></select></div></div>
+<label for="da">받은 금액(원)</label><div class="pm"><input id="da" inputmode="numeric" autocomplete="off"><button type="button" id="dadd" style="width:auto;padding:0 18px;font-size:16px">추가</button></div>
+<p class="err" id="derr"></p>
+<div class="dsum" id="dsum"></div>
+<div class="scroll"><table id="dlist"></table></div></div>
+</section>
+
+<section data-tab="plan" hidden>
+<p class="ttl">연도별 계획</p>
+<div class="card"><p class="note" id="plannote" style="margin-top:0"></p><div class="scroll"><table id="plan"></table></div></div>
+<div class="card"><h3>내 설정</h3><p class="note">한 번만 맞춰 두면 됩니다. 주식 목표 비중은 퇴직 때까지 매년 조금씩 자동으로 줄어듭니다.</p>
+<div class="row2"><div><label for="by">출생연도</label><input id="by" inputmode="numeric" placeholder="예: 1970" autocomplete="off"></div><div><label for="ra">퇴직 나이</label><input id="ra" inputmode="numeric" autocomplete="off"></div></div>
+<label for="ac">매년 1월 퇴직금 입금액(원)</label><input id="ac" inputmode="numeric" autocomplete="off">
+<div class="row2"><div><label for="t0">2026년 주식 목표(%)</label><input id="t0" inputmode="decimal" autocomplete="off"></div><div><label for="t1">퇴직 때 주식 목표(%)</label><input id="t1" inputmode="decimal" autocomplete="off"></div></div>
+<div class="row2"><div><label for="sps">주식 중 S&amp;P500(%)</label><input id="sps" inputmode="decimal" autocomplete="off"></div><div><label for="er">예상 연 수익률(%)</label><input id="er" inputmode="decimal" autocomplete="off"></div></div>
+</div>
+</section>
+
+<section data-tab="rec" hidden>
+<p class="ttl">기록 · 백업</p>
+<div class="card"><h3>자산 변화 기록</h3><p class="note">금액을 입력할 때마다 기록해 두면 변화를 볼 수 있습니다.</p>
+<button id="save" type="button" style="width:100%;margin:8px 0">오늘 상태 기록하기</button>
+<div class="scroll"><table id="hist"></table></div></div>
+<div class="card"><h3>백업</h3><p class="note">데이터는 이 휴대폰 안에만 있습니다. 매년 1월 입력을 마치면 백업 파일을 저장해 두세요. 폰을 바꾸면 잠금 화면에서 '백업 파일에서 불러오기'를 누르고 백업할 때의 PIN을 입력하면 됩니다. 백업 파일도 암호화되어 있습니다.</p>
+<div class="row2" style="margin-top:10px"><button id="exp" type="button">백업 저장</button><button class="g" id="imp" type="button">백업 불러오기</button></div>
+<div id="ibox" hidden><p>현재 데이터가 백업 파일 내용으로 바뀝니다. 계속할까요?</p><button id="iok" type="button">불러오기</button> <button class="g" id="ino" type="button">취소</button></div>
 <p class="note" id="bmsg"></p>
-<input type="file" id="bfile" accept=".json,application/json" hidden>
-
-<h2>보안</h2>
-<p class="note">금액과 기록은 서버로 보내지 않고 이 기기 안에만, PIN으로 만든 키로 암호화(AES-256)해서 저장합니다. 다른 앱에 5분 넘게 있다가 돌아오거나 5분 동안 손대지 않으면 자동으로 잠깁니다. 바로 잠그려면 위의 🔒 버튼을 누르세요.</p>
-<button class="g" id="chpin" type="button">PIN 바꾸기</button>
-<div id="cpw" hidden><label for="np1">새 PIN (숫자 4~8자리)</label><input id="np1" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><label for="np2">새 PIN 다시 입력</label><input id="np2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><p class="err" id="cerr"></p><button id="cpok" type="button">바꾸기</button></div>
-
-<p class="note" style="margin-top:32px">ETF는 1주 단위로 사므로 실제 매수 금액은 조금 달라집니다. 판단을 돕는 참고용 계산기이며 투자 자문이 아닙니다.</p>
+<input type="file" id="bfile" accept=".json,application/json" hidden></div>
+<div class="card"><h3>보안</h3><p class="note">금액과 기록은 서버로 보내지 않고, 이 기기 안에만 PIN으로 만든 키로 암호화(AES-256)해서 저장합니다. 다른 앱에 5분 넘게 있거나 5분 동안 손대지 않으면 자동으로 잠깁니다.</p>
+<button class="g" id="chpin" type="button" style="margin-top:8px">PIN 바꾸기</button>
+<div id="cpw" hidden><label for="np1">새 PIN (숫자 4~8자리)</label><input id="np1" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><label for="np2">새 PIN 다시 입력</label><input id="np2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><p class="err" id="cerr"></p><button id="cpok" type="button">바꾸기</button></div></div>
+<p class="note" style="margin:16px 4px">ETF는 1주 단위로 사므로 실제 매수 금액은 조금 달라집니다. 판단을 돕는 참고용이며 투자 자문이 아닙니다.</p>
+</section>
 </main>
+
+<style>.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.06)}.nav button{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;min-height:54px;padding:4px 0;border-radius:12px}.nav button svg{width:24px;height:24px}.nav button.on{color:var(--t);background:var(--tl)}</style>
+<nav class="nav" aria-label="메뉴">
+<button type="button" data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+<button type="button" data-go="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>입력</button>
+<button type="button" data-go="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>계획</button>
+<button type="button" data-go="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>기록</button>
+</nav>
+</div>
 
 <script>
 {
@@ -140,7 +145,7 @@ const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const man=n=>Math.round(n/10000).toLocaleString('ko-KR')+'만 원';
 const sgn=n=>(n>0?'+':'')+Math.round(n).toLocaleString('ko-KR')+'원';
 const col=n=>n<0?'var(--dn)':'var(--up)';
-const IDS=['sp','nq','bd','cs'];
+const IDS=['sp','nq','bd','cs'],NM={sp:'S&P500',nq:'나스닥100',bd:'채권 ETF'};
 const MONEY=['sp_v','sp_p','nq_v','nq_p','bd_v','bd_p','cs_v','ac'];
 const FIELDS=[...MONEY,'cs_y','by','ra','t0','t1','sps','er'];
 const DEF={ra:'65',ac:'4,000,000',t0:'60',t1:'40',sps:'85',er:'4'};
@@ -148,8 +153,8 @@ const VK='pension_vault_v2',OLD=['pension_v1','pension_hist_v1'];
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let KEY=null,SALT=null,DATA=null,cur={},fails=0,idle=null,sealT=null;
-
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+let KEY=null,SALT=null,DATA=null,cur={},fails=0,idle=null,sealT=null,busy=false,picking=false,awayAt=0;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const okCrypto=!!(window.crypto&&crypto.subtle);
 
@@ -157,154 +162,176 @@ async function keyFrom(pin,salt){const base=await crypto.subtle.importKey('raw',
 async function seal(){if(!KEY||!DATA)return;const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,enc.encode(JSON.stringify(DATA)));ls.set(VK,JSON.stringify({s:b64(SALT),i:b64(iv),c:b64(ct)}))}
 function sealSoon(){clearTimeout(sealT);sealT=setTimeout(seal,300)}
 
-function setupMode(){const has=!!ls.get(VK);$('p2w').hidden=has;$('lt').textContent=has?'잠겨 있습니다':'PIN을 만들어 주세요';$('ln').textContent=has?'PIN을 입력하면 열립니다.':'이 PIN으로 입력한 금액을 암호화합니다. 잊으면 되찾을 수 없으니 꼭 기억해 두세요.';$('go').textContent=has?'열기':'PIN 만들고 시작';$('forgot').hidden=!has}
+/* ---------- 잠금 화면 (키패드) ---------- */
+let mode='unlock',buf='',first='';
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k=>k==='del'?'<button type="button" class="s" data-k="del" aria-label="지우기">지움</button>':k==='ok'?'<button type="button" class="ok" data-k="ok">확인</button>':`<button type="button" data-k="${k}">${k}</button>`).join('');
+function dots(){const n=Math.max(4,buf.length);$('dots').innerHTML=Array.from({length:n},(_,i)=>`<i${i<buf.length?' class="on"':''}></i>`).join('')}
+function setupMode(){const has=!!ls.get(VK);mode=has?'unlock':'set1';buf='';first='';texts();dots();$('forgot').hidden=!has}
+function texts(){const T={unlock:['PIN 입력','PIN을 누르고 확인을 눌러 주세요.'],set1:['PIN 만들기','숫자 4~8자리. 이 PIN으로 금액을 암호화합니다. 잊으면 되찾을 수 없어요.'],set2:['한 번 더 입력','확인을 위해 같은 PIN을 다시 눌러 주세요.']}[mode];$('lt').textContent=T[0];$('ln').textContent=T[1]}
+function key(k){if(busy)return;$('lerr').textContent='';if(k==='del')buf=buf.slice(0,-1);else if(k==='ok')return submit();else if(buf.length<8)buf+=k;dots()}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});
+addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')});
 
-function lock(){clearTimeout(idle);if(sealT){clearTimeout(sealT);seal()}KEY=null;DATA=null;cur={};FIELDS.forEach(f=>$(f).value='');['kpi','act','plan','hist'].forEach(i=>$(i).innerHTML='');$('app').hidden=true;$('lockbtn').hidden=true;$('lock').hidden=false;$('pin').value='';$('pin2').value='';$('lerr').textContent='';$('cpw').hidden=true;setupMode()}
-function unlocked(){$('lmsg').textContent='';$('lock').hidden=true;$('app').hidden=false;$('lockbtn').hidden=false;$('pin').value='';$('pin2').value='';FIELDS.forEach(f=>$(f).value=DATA.f?.[f]??DEF[f]??'');calc();drawHist();poke();window.scrollTo(0,0)}
-function poke(){clearTimeout(idle);if(KEY)idle=setTimeout(lock,5*60*1000)}
-
-$('lf').addEventListener('submit',async e=>{e.preventDefault();
- if(!okCrypto){$('lerr').textContent='이 브라우저는 암호화를 지원하지 않아 열 수 없습니다.';return}
- const pin=$('pin').value.trim();
- if(!/^\d{4,8}$/.test(pin)){$('lerr').textContent='PIN은 숫자 4~8자리입니다.';return}
- const has=ls.get(VK);
- $('go').disabled=true;$('lerr').textContent='';
+async function submit(){
+ if(!okCrypto){$('lerr').textContent='이 브라우저는 암호화를 지원하지 않습니다.';return}
+ if(!/^\d{4,8}$/.test(buf)){$('lerr').textContent='PIN은 숫자 4~8자리입니다.';return}
+ if(mode==='set1'){first=buf;buf='';mode='set2';texts();dots();return}
+ busy=true;$('lerr').textContent='확인 중…';
  try{
-  if(!has){
-   if(pin!==$('pin2').value.trim()){$('lerr').textContent='두 PIN이 다릅니다.';return}
-   SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await keyFrom(pin,SALT);DATA={f:{},h:[]};
+  if(mode==='set2'){
+   if(buf!==first){$('lerr').textContent='두 PIN이 다릅니다. 처음부터 다시 만들어 주세요.';mode='set1';buf='';first='';texts();dots();return}
+   SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await keyFrom(buf,SALT);DATA={f:{},h:[],d:[]};
    try{const o=JSON.parse(ls.get(OLD[0])||'null');if(o)FIELDS.forEach(f=>{if(o[f]!=null)DATA.f[f]=o[f]});const h=JSON.parse(ls.get(OLD[1])||'null');if(Array.isArray(h))DATA.h=h}catch(e){}
    await seal();if(!ls.get(VK)){$('lerr').textContent='이 기기에 저장할 수 없습니다.';KEY=null;return}
    OLD.forEach(ls.del);unlocked();
   }else{
-   const v=JSON.parse(has);const s=ub(v.s),k=await keyFrom(pin,s);
-   try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(v.i)},k,ub(v.c));SALT=s;KEY=k;DATA=JSON.parse(dec.decode(pt));DATA.f??={};DATA.h??=[];fails=0;OLD.forEach(ls.del);unlocked()}
-   catch(err){fails++;$('pin').value='';
-    if(fails>=5){const w=30*(fails-4);$('lerr').textContent=`PIN이 ${fails}번 틀렸습니다. ${w}초 뒤에 다시 시도하세요.`;setTimeout(()=>{$('go').disabled=false;$('lerr').textContent=''},w*1000);return}
-    $('lerr').textContent=`PIN이 틀렸습니다. (${fails}/5)`}
+   const v=JSON.parse(ls.get(VK));const s=ub(v.s),k=await keyFrom(buf,s);
+   try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(v.i)},k,ub(v.c));SALT=s;KEY=k;DATA=JSON.parse(dec.decode(pt));DATA.f??={};DATA.h??=[];DATA.d??=[];fails=0;unlocked()}
+   catch(err){fails++;buf='';dots();
+    if(fails>=5){const w=30*(fails-4);$('lerr').textContent=`${fails}번 틀렸습니다. ${w}초 뒤에 다시 시도하세요.`;setTimeout(()=>{busy=false;$('lerr').textContent=''},w*1000);return}
+    $('lerr').textContent=`PIN이 틀렸습니다 (${fails}/5)`}
   }
- }finally{if(fails<5)$('go').disabled=false}
-});
+ }finally{if(fails<5)busy=false}
+}
+function lock(){clearTimeout(idle);if(sealT){clearTimeout(sealT);seal()}KEY=null;DATA=null;cur={};FIELDS.forEach(f=>$(f).value='');['kpi','act','plan','hist','dlist','dsum'].forEach(i=>$(i).innerHTML='');$('app').hidden=true;$('lock').hidden=false;$('fz').hidden=true;$('cpw').hidden=true;$('lerr').textContent='';setupMode()}
+function unlocked(){$('lmsg').textContent='';$('lerr').textContent='';buf='';$('lock').hidden=true;$('app').hidden=false;FIELDS.forEach(f=>$(f).value=DATA.f?.[f]??DEF[f]??'');$('dd').value=today();go('home');calc();drawHist();drawDist();poke()}
+function poke(){clearTimeout(idle);if(KEY)idle=setTimeout(lock,5*60*1000)}
 $('forgot').addEventListener('click',()=>{$('fz').hidden=false});
 $('cancel').addEventListener('click',()=>{$('fz').hidden=true});
-$('wipe').addEventListener('click',()=>{ls.del(VK);OLD.forEach(ls.del);fails=0;$('fz').hidden=true;$('go').disabled=false;lock()});
+$('wipe').addEventListener('click',()=>{ls.del(VK);OLD.forEach(ls.del);fails=0;busy=false;lock()});
 $('lockbtn').addEventListener('click',lock);
-let picking=false;
-let awayAt=0;
-document.addEventListener('visibilitychange',()=>{if(!KEY)return;if(document.hidden){awayAt=Date.now();clearTimeout(idle)}else{if(awayAt&&Date.now()-awayAt>5*60*1000)lock();else poke();awayAt=0}});
+document.addEventListener('visibilitychange',()=>{if(!KEY)return;if(document.hidden){awayAt=Date.now();clearTimeout(idle)}else{if(awayAt&&Date.now()-awayAt>5*60*1000&&!picking)lock();else poke();awayAt=0}});
 ['pointerdown','keydown','scroll'].forEach(x=>addEventListener(x,poke,{passive:true}));
 
-$('chpin').addEventListener('click',()=>{$('cpw').hidden=!$('cpw').hidden;$('cerr').textContent=''});
-$('cpok').addEventListener('click',async()=>{const a=$('np1').value.trim(),b=$('np2').value.trim();
- if(!/^\d{4,8}$/.test(a)){$('cerr').textContent='PIN은 숫자 4~8자리입니다.';return}
- if(a!==b){$('cerr').textContent='두 PIN이 다릅니다.';return}
- SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await keyFrom(a,SALT);await seal();$('np1').value='';$('np2').value='';$('cpw').hidden=true;$('chpin').textContent='PIN을 바꿨습니다 ✓';setTimeout(()=>$('chpin').textContent='PIN 바꾸기',2000)});
+/* ---------- 탭 ---------- */
+function go(t){document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==t);document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===t));window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 
+/* ---------- 계산 ---------- */
 function tgtAt(a,a0,ra,t0,t1){if(a<=a0)return t0;if(a>=ra)return t1;return t0+(t1-t0)*(a-a0)/(ra-a0)}
-
+const distSum=k=>(DATA?.d||[]).filter(x=>!k||x.k===k).reduce((s,x)=>s+(+x.a||0),0);
 function calc(){
  if(!DATA)return;
  const v={},p={};IDS.forEach(k=>{v[k]=num($(k+'_v').value);p[k]=k==='cs'?0:num($(k+'_p').value)});
  const cy=numf($('cs_y').value);
  const by=num($('by').value),ra=num($('ra').value)||65,ac=Math.max(num($('ac').value),0);
  const t0=numf($('t0').value)/100,t1=numf($('t1').value)/100,sps=Math.min(Math.max(numf($('sps').value),0),100)/100,er=numf($('er').value)/100;
- const yr=new Date().getFullYear();
- const okAge=by>1900&&by<yr;
+ const yr=new Date().getFullYear(),okAge=by>1900&&by<yr;
  const age=yr-by,a0=2026-by,tg=okAge?tgtAt(age,a0,ra,t0,t1):t0;
 
  $('cs_r').textContent=v.cs>0&&cy>0?`연 ${cy}% · 1년 두면 이자 약 ${won(v.cs*cy/100)}`:'';
- ['sp','nq','bd'].forEach(k=>{const c=v[k]-p[k];$(k+'_r').innerHTML=c>0&&v[k]>0?`원금 ${won(c)} · 수익률 <b style="color:${col(p[k])}">${p[k]>=0?'+':''}${(p[k]/c*100).toFixed(2)}%</b>`:''});
+ ['sp','nq','bd'].forEach(k=>{const c=v[k]-p[k],ds=distSum(k);$(k+'_r').innerHTML=c>0&&v[k]>0?`원금 ${won(c)} · 수익률 <b style="color:${col(p[k])}">${p[k]>=0?'+':''}${(p[k]/c*100).toFixed(2)}%</b>${ds?` · 분배금 포함 <b style="color:${col(p[k]+ds)}">${p[k]+ds>=0?'+':''}${((p[k]+ds)/c*100).toFixed(2)}%</b>`:''}`:''});
 
  const cash=v.cs,stock=v.sp+v.nq,bond=v.bd,total=stock+bond+cash;
- const prof=p.sp+p.nq+p.bd,cost=stock+bond-prof;
+ const prof=p.sp+p.nq+p.bd,dist=distSum(),cost=stock+bond-prof,all=prof+dist;
  const ratio=total?stock/total:0;
- cur={t:total,p:prof,r:ratio};
+ cur={t:total,p:all,r:ratio};
+
+ $('hTotal').textContent=won(total);
+ $('hProf').innerHTML=`수익 <b>${sgn(all)}</b> (${all>=0?'+':''}${(cost?all/cost*100:0).toFixed(2)}%)`;
+ $('hRatio').innerHTML=`주식 <b>${(ratio*100).toFixed(1)}%</b> · 목표 ${Math.round(tg*100)}%`;
 
  $('kpi').innerHTML=[
-  ['총자산',won(total),'대기자산 포함'],
-  ['ETF 손익',`<span style="color:${col(prof)}">${sgn(prof)}</span>`,`대기자산 제외 · 수익률 ${prof>=0?'+':''}${(cost?prof/cost*100:0).toFixed(2)}%`],
-  ['주식 비중',(ratio*100).toFixed(1)+'%',`${yr}년 목표 ${Math.round(tg*100)}%${okAge?` (${age}세)`:''}`],
-  ['퇴직까지',okAge?`${Math.max(by+ra-yr,0)}년`:'–',okAge?`${by+ra}년 퇴직 예정`:'설정에서 출생연도 입력']
- ].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
+  ['ETF 원금',won(cost)],
+  ['ETF 평가손익',`<span style="color:${col(prof)}">${sgn(prof)}</span>`],
+  ['받은 분배금',`<span style="color:var(--up)">${sgn(dist)}</span>`],
+  ['대기자산',won(cash)],
+  ['퇴직까지',okAge?`${Math.max(by+ra-yr,0)}년 (${by+ra}년)`:'계획 탭에서 출생연도 입력'],
+  [`${yr}년 주식 목표`,`${Math.round(tg*100)}%${okAge?` · ${age}세`:''}`]
+ ].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
 
  $('fill').style.width=Math.min(ratio*100,100)+'%';
  $('tick').style.left=`calc(${tg*100}% - 1px)`;
  $('band').style.left=Math.max(tg-.05,0)*100+'%';$('band').style.width='10%';
- $('gtxt').textContent=`현재 ${(ratio*100).toFixed(1)}% · 목표 ${Math.round(tg*100)}%`;
+ $('gnow').textContent=(ratio*100).toFixed(1)+'%';$('gtg').textContent=Math.round(tg*100)+'%';
 
- if(!total){$('act').className='act';$('act').innerHTML='<p class="note" style="margin:0 0 4px">시작하기</p><h3>아래 ①에 금액을 입력하세요</h3>';$('trg').hidden=true;}
+ if(!total){$('act').className='card act';$('act').innerHTML='<p class="note" style="margin:0 0 4px">시작하기</p><h3>입력 탭에서 금액을 넣어 주세요</h3><button type="button" data-go2="input" style="margin-top:10px">입력하러 가기</button>';$('trg').hidden=true}
  else{
- const tS=total*tg,need=tS-stock;
- const buyS=Math.min(Math.max(need,0),cash),buyB=cash-buyS;
- const after=(stock+buyS)/total,off=after-tg;
- const items=[];
- if(cash>=10000){
-  if(buyS>=10000){const st=stock+buyS;const a=Math.min(Math.max(st*sps-v.sp,0),buyS),b=buyS-a;
-   if(a>=10000)items.push(`<b>S&amp;P500</b> 약 ${man(a)} 매수`);if(b>=10000)items.push(`<b>나스닥100</b> 약 ${man(b)} 매수`)}
-  if(buyB>=10000)items.push(`<b>채권 ETF</b> 약 ${man(buyB)} 매수`);
- }
- const warn=Math.abs(off)>0.05;let title;
- if(warn){const mv=Math.abs(tS-(stock+buyS));
-  items.push(off>0?`주식이 목표보다 많습니다 → 주식 ETF 약 <b>${man(mv)}</b>을 팔아서 <b>채권 ETF</b> 매수`:`주식이 목표보다 적습니다 → 채권 ETF 약 <b>${man(mv)}</b>을 팔아서 <b>주식 ETF</b> 매수`);
-  title='비중 조정이 필요합니다'}
- else title=items.length?'대기자산만 이렇게 나눠 사면 됩니다':'지금은 그대로 두면 됩니다';
- if(!items.length)items.push('주식 비중이 괜찮은 범위(목표 ±5%p) 안에 있어서 사고팔 필요가 없습니다.');
- if((warn?tg:after)>0.70)items.push('<b>주의:</b> 주식 비중이 법정 한도 70%를 넘습니다.');
- $('act').className='act'+(warn?' warn':'');
- $('act').innerHTML=`<p class="note" style="margin:0 0 4px">이번에 할 일</p><h3>${title}</h3><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
- const r=stock,s=total-r,L=tg-.05,U=tg+.05;
- if(r>0&&!warn&&L>0){const drop=1-(L*s/(1-L))/r,rise=(U*s/(1-U))/r-1,m=Math.max(drop,rise,.01);
-  $('trg').hidden=false;
-  $('tdn').textContent=`-${Math.round(drop*100)}%`;$('tdna').textContent=`주식 ETF 합계 ${man(r*(1-drop))} 이하`;
-  $('tup').textContent=`+${Math.round(rise*100)}%`;$('tupa').textContent=`주식 ETF 합계 ${man(r*(1+rise))} 이상`;
-  const pd=50-drop/m*42,pu=50+rise/m*42;
-  $('sdn').style.left=pd+'%';$('sup').style.left=pu+'%';
-  $('ldn').style.left=pd+'%';$('ldn').textContent=`-${Math.round(drop*100)}%`;$('lup').style.left=pu+'%';$('lup').textContent=`+${Math.round(rise*100)}%`;
-  $('tnow').textContent=man(r);$('lnow').textContent=`지금 ${man(r)}`;
-  $('trig').textContent=`지금 입력한 금액 그대로를 기준으로 계산했습니다(채권·대기자산 값은 그대로라고 가정). 금액을 새로 입력하면 기준선도 다시 계산됩니다. 기준선을 넘지 않으면 매년 1월 퇴직금이 들어올 때만 확인하면 됩니다.`}
- else{$('trg').hidden=true;$('trig').textContent=''}
+  const tS=total*tg,need=tS-stock,buyS=Math.min(Math.max(need,0),cash),buyB=cash-buyS,after=(stock+buyS)/total,off=after-tg,items=[];
+  if(cash>=10000){
+   if(buyS>=10000){const st=stock+buyS,a=Math.min(Math.max(st*sps-v.sp,0),buyS),b=buyS-a;if(a>=10000)items.push(`<b>S&amp;P500</b> 약 ${man(a)} 매수`);if(b>=10000)items.push(`<b>나스닥100</b> 약 ${man(b)} 매수`)}
+   if(buyB>=10000)items.push(`<b>채권 ETF</b> 약 ${man(buyB)} 매수`);
+  }
+  const warn=Math.abs(off)>0.05;let title;
+  if(warn){const mv=Math.abs(tS-(stock+buyS));items.push(off>0?`주식이 목표보다 많아요 → 주식 ETF 약 <b>${man(mv)}</b> 팔아서 <b>채권 ETF</b> 매수`:`주식이 목표보다 적어요 → 채권 ETF 약 <b>${man(mv)}</b> 팔아서 <b>주식 ETF</b> 매수`);title='비중 조정이 필요해요'}
+  else title=items.length?'대기자산만 이렇게 나눠 사세요':'지금은 그대로 두면 돼요';
+  if(!items.length)items.push('주식 비중이 괜찮은 범위(목표 ±5%p) 안에 있어서 사고팔 필요가 없습니다.');
+  if((warn?tg:after)>0.70)items.push('<b>주의:</b> 주식 비중이 법정 한도 70%를 넘습니다.');
+  $('act').className='card act'+(warn?' warn':'');
+  $('act').innerHTML=`<p class="note" style="margin:0 0 2px">이번에 할 일</p><h3>${title}</h3><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  const r=stock,s=total-r,L=tg-.05,U=tg+.05;
+  if(r>0&&!warn&&L>0){const drop=1-(L*s/(1-L))/r,rise=(U*s/(1-U))/r-1,m=Math.max(drop,rise,.01);
+   $('trg').hidden=false;$('tnow').textContent=man(r);
+   $('tdn').textContent=`-${Math.round(drop*100)}%`;$('tdna').textContent=`${man(r*(1-drop))} 이하`;
+   $('tup').textContent=`+${Math.round(rise*100)}%`;$('tupa').textContent=`${man(r*(1+rise))} 이상`;
+   const pd=50-drop/m*40,pu=50+rise/m*40;
+   $('sdn').style.left=pd+'%';$('sup').style.left=pu+'%';$('ldn').style.left=pd+'%';$('ldn').textContent=`-${Math.round(drop*100)}%`;$('lup').style.left=pu+'%';$('lup').textContent=`+${Math.round(rise*100)}%`;$('lnow').textContent=`지금 ${man(r)}`;
+   $('trig').textContent='지금 입력한 금액 기준이며 채권·대기자산 값은 그대로라고 가정했습니다. 기준선을 넘지 않으면 매년 1월 퇴직금이 들어올 때만 확인하면 됩니다.'}
+  else $('trg').hidden=true;
  }
 
  if(okAge){let T=total,rows='';
   for(let y=yr;y<=by+ra&&y<yr+40;y++){const a=y-by,g=tgtAt(a,a0,ra,t0,t1);if(y>yr)T=T*(1+er)+ac;
-   rows+=`<tr${y===yr?' class="now"':''}><td>${y}</td><td>${a}세</td><td>${Math.round(g*100)}%</td><td>${Math.round((1-g)*100)}%</td><td>${man(T)}</td><td>${man(T*g)}</td></tr>`}
-  $('plan').innerHTML=`<thead><tr><th>연도</th><th>나이</th><th>주식</th><th>채권·현금</th><th>예상 자산</th><th>주식 금액</th></tr></thead><tbody>${rows}</tbody>`;
-  $('plannote').textContent=`예상 자산은 매년 1월 ${man(ac)} 입금, 연 ${numf($('er').value)}% 수익을 가정한 추정치입니다. 매년 1월에 그해 줄의 주식 비중에 맞추면 됩니다.`}
- else{$('plan').innerHTML='';$('plannote').textContent='설정에서 출생연도를 입력하면 계획표가 나옵니다.'}
+   rows+=`<tr${y===yr?' class="now"':''}><td>${y}</td><td>${a}세</td><td>${Math.round(g*100)}%</td><td>${Math.round((1-g)*100)}%</td><td>${man(T)}</td></tr>`}
+  $('plan').innerHTML=`<thead><tr><th>연도</th><th>나이</th><th>주식</th><th>채권·현금</th><th>예상 자산</th></tr></thead><tbody>${rows}</tbody>`;
+  $('plannote').textContent=`매년 1월에 그해 줄의 주식 비중에 맞추면 됩니다. 예상 자산은 매년 ${man(ac)} 입금, 연 ${numf($('er').value)}% 수익을 가정한 추정치예요.`}
+ else{$('plan').innerHTML='';$('plannote').textContent='아래 설정에서 출생연도를 입력하면 계획표가 나옵니다.'}
 }
+$('act').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b)go(b.dataset.go2)});
 
+/* ---------- 분배금 ---------- */
+function drawDist(){const d=(DATA?.d||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
+ const tot=distSum();
+ $('dsum').innerHTML=tot?`<span>합계 <b>${won(tot)}</b></span>`+['bd','sp','nq'].filter(k=>distSum(k)).map(k=>`<span>${NM[k]} ${won(distSum(k))}</span>`).join(''):'';
+ $('dlist').innerHTML=d.length?'<thead><tr><th>날짜</th><th>종목</th><th>금액</th><th></th></tr></thead><tbody>'+d.map(x=>`<tr><td>${String(x.d).replace(/[^\d-]/g,'')}</td><td>${NM[x.k]||''}</td><td>${won(+x.a||0)}</td><td><button type="button" class="g x" data-di="${DATA.d.indexOf(x)}">삭제</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">아직 기록이 없습니다.</td></tr></tbody>'}
+$('dadd').addEventListener('click',()=>{if(!DATA)return;const d=$('dd').value,k=$('dk').value,a=num($('da').value);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('derr').textContent='날짜를 골라 주세요.';return}
+ if(!NM[k]||a<=0){$('derr').textContent='받은 금액을 입력해 주세요.';return}
+ $('derr').textContent='';DATA.d.push({d,k,a});$('da').value='';sealSoon();drawDist();calc()});
+$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-di]');if(!b||!DATA)return;DATA.d.splice(+b.dataset.di,1);sealSoon();drawDist();calc()});
+
+/* ---------- 기록 ---------- */
 function drawHist(){const h=DATA?.h||[];
- $('hist').innerHTML=h.length?'<thead><tr><th>날짜</th><th>총자산</th><th>손익</th><th>주식 비중</th><th></th></tr></thead><tbody>'+h.map((r,i)=>`<tr><td>${String(r.d).replace(/[^\d-]/g,'')}</td><td>${man(+r.t||0)}</td><td style="color:${col(+r.p||0)}">${sgn(+r.p||0)}</td><td>${((+r.r||0)*100).toFixed(1)}%</td><td><button type="button" class="g x" data-i="${i}">삭제</button></td></tr>`).reverse().join('')+'</tbody>':'<tbody><tr><td class="note">아직 기록이 없습니다.</td></tr></tbody>'}
-$('save').addEventListener('click',()=>{if(!DATA)return;const n=new Date(),d=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
- DATA.h=DATA.h.filter(r=>r.d!==d);DATA.h.push({d,...cur});DATA.h.sort((a,b)=>a.d<b.d?-1:1);sealSoon();drawHist();$('save').textContent='기록했습니다 ✓';setTimeout(()=>$('save').textContent='오늘 상태 기록하기',1500)});
+ $('hist').innerHTML=h.length?'<thead><tr><th>날짜</th><th>총자산</th><th>수익</th><th>주식</th><th></th></tr></thead><tbody>'+h.map((r,i)=>`<tr><td>${String(r.d).replace(/[^\d-]/g,'')}</td><td>${man(+r.t||0)}</td><td style="color:${col(+r.p||0)}">${man(+r.p||0)}</td><td>${((+r.r||0)*100).toFixed(1)}%</td><td><button type="button" class="g x" data-i="${i}">삭제</button></td></tr>`).reverse().join('')+'</tbody>':'<tbody><tr><td class="note">아직 기록이 없습니다.</td></tr></tbody>'}
+$('save').addEventListener('click',()=>{if(!DATA)return;const d=today();DATA.h=DATA.h.filter(r=>r.d!==d);DATA.h.push({d,...cur});DATA.h.sort((a,b)=>a.d<b.d?-1:1);sealSoon();drawHist();$('save').textContent='기록했습니다 ✓';setTimeout(()=>$('save').textContent='오늘 상태 기록하기',1500)});
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||!DATA)return;DATA.h.splice(+b.dataset.i,1);sealSoon();drawHist()});
 
+/* ---------- 입력 ---------- */
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{const f=$(b.dataset.f),n=-num(f.value);f.value=n.toLocaleString('ko-KR');f.dispatchEvent(new Event('input',{bubbles:true}))}));
-MONEY.forEach(id=>$(id).addEventListener('blur',()=>{const f=$(id);if(f.value.trim()){f.value=num(f.value).toLocaleString('ko-KR');f.dispatchEvent(new Event('input',{bubbles:true}))}}));
+[...MONEY,'da'].forEach(id=>$(id).addEventListener('blur',()=>{const f=$(id);if(f.value.trim()){f.value=num(f.value).toLocaleString('ko-KR');f.dispatchEvent(new Event('input',{bubbles:true}))}}));
 $('app').addEventListener('input',e=>{const id=e.target.id;if(!DATA||!FIELDS.includes(id))return;DATA.f[id]=e.target.value;calc();sealSoon()});
 
-const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+/* ---------- PIN 변경 ---------- */
+$('chpin').addEventListener('click',()=>{$('cpw').hidden=!$('cpw').hidden;$('cerr').textContent=''});
+$('cpok').addEventListener('click',async()=>{const a=$('np1').value.trim(),b=$('np2').value.trim();
+ if(!/^\d{4,8}$/.test(a)){$('cerr').textContent='PIN은 숫자 4~8자리입니다.';return}
+ if(a!==b){$('cerr').textContent='두 PIN이 다릅니다.';return}
+ SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await keyFrom(a,SALT);await seal();$('np1').value='';$('np2').value='';$('cpw').hidden=true;$('chpin').textContent='PIN을 바꿨습니다 ✓';setTimeout(()=>$('chpin').textContent='PIN 바꾸기',2000)});
+
+/* ---------- 백업 ---------- */
 $('exp').addEventListener('click',async()=>{clearTimeout(sealT);await seal();const v=ls.get(VK);if(!v){$('bmsg').textContent='저장할 데이터가 없습니다.';return}
  const blob=new Blob([JSON.stringify({app:'pension',v:2,saved:today(),vault:JSON.parse(v)})],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`퇴직연금_백업_${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
- $('bmsg').textContent='백업 파일을 저장했습니다 (다운로드 폴더). 구글 드라이브나 카카오톡 나에게 보내기에 한 부 더 보관해 두면 안전합니다.'});
+ $('bmsg').textContent='백업 파일을 저장했습니다(다운로드 폴더). 카카오톡 나에게 보내기나 구글 드라이브에 한 부 더 보관해 두면 안전합니다.'});
 let pend=null,from='app';
 const pick=w=>{from=w;picking=true;setTimeout(()=>picking=false,120000);$('bfile').value='';$('bfile').click()};
 $('imp').addEventListener('click',()=>pick('app'));
 $('limp').addEventListener('click',()=>pick('lock'));
-function apply(){if(!pend)return;ls.set(VK,pend);pend=null;$('ibox').hidden=true;fails=0;lock();$('lmsg').textContent='백업을 불러왔습니다. 백업할 때 쓰던 PIN을 입력하세요.'}
+function apply(){if(!pend)return;ls.set(VK,pend);pend=null;$('ibox').hidden=true;fails=0;busy=false;lock();$('lmsg').textContent='백업을 불러왔습니다. 백업할 때 쓰던 PIN을 입력하세요.'}
 $('bfile').addEventListener('change',async()=>{picking=false;poke();const f=$('bfile').files[0];if(!f)return;const out=from==='app'?$('bmsg'):$('lmsg');
  try{const d=JSON.parse(await f.text());const v=d.vault||d;if(!['s','i','c'].every(k=>typeof v[k]==='string'))throw 0;ub(v.s);ub(v.i);ub(v.c);
   pend=JSON.stringify({s:v.s,i:v.i,c:v.c});
-  if(ls.get(VK)&&from==='app'){$('ibox').hidden=false}
-  else if(ls.get(VK)){$('lmsg').textContent='';const b=document.createElement('div');b.innerHTML='<p>이 기기의 현재 데이터가 백업 내용으로 바뀝니다.</p>';const ok=document.createElement('button');ok.type='button';ok.textContent='불러오기';ok.onclick=apply;const no=document.createElement('button');no.type='button';no.className='g';no.textContent='취소';no.style.marginLeft='6px';no.onclick=()=>{pend=null;$('lmsg').textContent=''};b.append(ok,no);$('lmsg').append(b)}
+  if(ls.get(VK)&&from==='app')$('ibox').hidden=false;
+  else if(ls.get(VK)){$('lmsg').textContent='';const b=document.createElement('div');b.innerHTML='<p>이 기기의 현재 데이터가 백업 내용으로 바뀝니다.</p>';const ok=document.createElement('button');ok.type='button';ok.textContent='불러오기';ok.style.cssText='background:#ffd166;color:#063c40;border:0';ok.onclick=apply;const no=document.createElement('button');no.type='button';no.className='g';no.textContent='취소';no.style.cssText='margin-left:6px;color:#fff;border-color:#fff';no.onclick=()=>{pend=null;$('lmsg').textContent=''};b.append(ok,no);$('lmsg').append(b)}
   else apply();
  }catch(e){out.textContent='올바른 백업 파일이 아닙니다.'}});
 $('iok').addEventListener('click',apply);
 $('ino').addEventListener('click',()=>{pend=null;$('ibox').hidden=true});
 
-if(!okCrypto){$('lerr').textContent='이 브라우저는 암호화를 지원하지 않아 사용할 수 없습니다.'}
+/* ---------- 시작 ---------- */
 setupMode();
+if(!okCrypto)$('lerr').textContent='이 브라우저는 암호화를 지원하지 않아 사용할 수 없습니다.';
+setTimeout(()=>{$('splash').classList.add('out');setTimeout(()=>$('splash').remove(),500)},1300);
 }
 </script>
 </body></html>
